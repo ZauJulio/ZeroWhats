@@ -18,6 +18,12 @@ find src-tauri/target/release/bundle -type f \
   \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) \
   -exec cp -v {} "$OUT/" \;
 
+# Same EGL fix as the release workflow: drop the bundled Mesa/EGL stack so
+# the AppImage uses the system graphics libraries (issue #3).
+for appimage in "$OUT"/*.AppImage; do
+  bash release/linux/fix-appimage-egl.sh "$appimage"
+done
+
 echo
 echo "Artifacts collected in $OUT:"
 ls -lh "$OUT"
